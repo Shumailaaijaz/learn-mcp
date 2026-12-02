@@ -105,7 +105,7 @@ Step 01 is intentionally open (no auth) because it only exposes two harmless too
 - [x] Vitest concurrency test (20 parallel `greet` calls) passes with `npm test` (2026-12-03)
 - [x] Deployed, URL added above; live `greet` call verified with curl (2026-12-02)
 - [x] Works in Claude (`claude.png`) and ChatGPT (`chatgpt.png`)
-- [ ] Tagged `step-01-done` and pushed
+- [x] Tagged `step-01-done` and pushed (2026-12-03)
 
 ## Troubleshooting log
 
