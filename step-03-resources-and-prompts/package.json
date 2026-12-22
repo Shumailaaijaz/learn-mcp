@@ -1,0 +1,29 @@
+{
+  "name": "learn-mcp-step-03",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stockroom MCP server, Step 03: resources and prompts beside the notes tools, on the remote MCP server on Cloudflare Workers",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc && tsc -p test/tsconfig.json",
+    "test": "vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.2",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/node": "^26.6.11",
+    "cf": "^1.3.0",
+    "typescript": "7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}
