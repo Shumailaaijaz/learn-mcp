@@ -1,6 +1,6 @@
 /** Calls the notes tools through /mcp, the way Claude and ChatGPT do. */
 import { env, exports } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Every 2026-07-28 request carries the protocol version and client info in _meta
 // (there is no initialize handshake), and the Mcp-Method/Mcp-Name headers must match.
@@ -11,7 +11,7 @@ const META = {
 };
 
 async function send<T>(method: string, params: Record<string, unknown>, toolName?: string): Promise<T> {
-  const res = await exports.default.fetch("http://localhost/mcp", {
+  const res = await exports.default!.fetch("http://localhost/mcp", {
     method: "POST",
     headers: {
       // Real clients always send Host, and createMcpHandler rejects a request without it.
@@ -29,12 +29,12 @@ async function send<T>(method: string, params: Record<string, unknown>, toolName
 }
 
 async function callTool(name: string, args: Record<string, unknown>) {
-  const result = await send<{ isError?: boolean; content: { text: string }[] }>(
+  const result = await send<{ isError?: boolean; content: { text: string }[]; structuredContent?: unknown }>(
     "tools/call",
     { name, arguments: args },
     name,
   );
-  return { isError: result.isError ?? false, text: result.content[0]?.text ?? "" };
+  return { isError: result.isError ?? false, text: result.content[0]?.text ?? "", data: result.structuredContent };
 }
 
 async function createNote(args: Record<string, unknown>): Promise<string> {
@@ -43,12 +43,48 @@ async function createNote(args: Record<string, unknown>): Promise<string> {
   return /note_[0-9a-z]{9}_[0-9a-f]{8}/.exec(text)![0];
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 const UNKNOWN_ID = "note_000000000_00000000";
 
 describe("notes tools", () => {
   it("offers exactly the four notes tools", async () => {
     const { tools } = await send<{ tools: { name: string }[] }>("tools/list", {});
     expect(tools.map((t) => t.name).sort()).toEqual(["create_note", "delete_note", "get_note", "list_notes"]);
+  });
+
+  it("tells the host which tools only read and which one deletes", async () => {
+    const { tools } = await send<{ tools: { name: string; annotations: Record<string, boolean> }[] }>("tools/list", {});
+    const hints = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
+    expect(hints.list_notes).toMatchObject({ readOnlyHint: true });
+    expect(hints.get_note).toMatchObject({ readOnlyHint: true });
+    expect(hints.create_note).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    expect(hints.delete_note).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+  });
+
+  it("returns structured content beside the text", async () => {
+    const saved = { account: "Structured Foods", tag: "order", body: "Ordered 20 bags of rice" };
+    const note_id = await createNote(saved);
+    expect((await callTool("get_note", { note_id })).data).toMatchObject({ note_id, ...saved });
+    expect((await callTool("list_notes", { account: "Structured Foods" })).data).toMatchObject({
+      notes: [{ note_id, account: "Structured Foods", tag: "order", preview: saved.body }],
+      total_matches: 1,
+      older_notes_not_searched: false,
+    });
+    expect((await callTool("delete_note", { note_id })).data).toEqual({
+      deleted: true,
+      note_id,
+      account: "Structured Foods",
+    });
+  });
+
+  it("returns a readable error, without internal details, when the storage fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(env.NOTES, "list").mockRejectedValue(new Error("internal detail"));
+    const { isError, text } = await callTool("list_notes", {});
+    expect(isError).toBe(true);
+    expect(text).toContain("Try again");
+    expect(text).not.toContain("internal detail");
   });
 
   it("saves a note in KV and reads it back in full", async () => {
@@ -113,7 +149,10 @@ describe("notes tools", () => {
     ["list_notes", { limit: 51 }],
     ["get_note", { note_id: "the Karachi one" }],
   ])("rejects bad input to %s: %j", async (tool, args) => {
-    expect((await callTool(tool, args)).isError).toBe(true);
+    const { isError, text } = await callTool(tool, args);
+    expect(isError).toBe(true);
+    // The message must name the field that is wrong, so the model can correct the call.
+    expect(text).toMatch(/account|body|tag|limit|note_id/);
   });
 
   it("keeps 20 notes saved at the same moment apart", async () => {
