@@ -111,3 +111,9 @@ Step 01 is intentionally open (no auth) because it only exposes two harmless too
 
 - WSL: work from `/mnt/d/learn-mcp/...` (Windows drive D:). If `npm install` is very slow there, that's the Windows-filesystem bridge; it still works.
 - `wrangler dev` printing a fetch stack trace on start-up is usually its update/telemetry check failing offline — harmless if you then see `Ready on http://localhost:8787`.
+
+## Reflection
+
+- **What I learned:** Built a minimal remote MCP server with basic tools (`greet`, `get_time`) and deployed it live to Cloudflare Workers.
+- **What was hard, and how I got past it:** Cloudflare OAuth authorization through WSL terminal was failing; resolved it by using terminal login flows (`wrangler login`) and completing browser authorization.
+- **What I will learn next on my own:** Designing structured tools with input validation and persistent storage in Step 02.

@@ -30,6 +30,6 @@ Practice: 1 B, 2 A, 3 C, 4 D, 5 A, 6 B, 7 D, 8 A, 9 C, 10 D, 11 A, 12 C, 13 D, 1
 
 ## Reflection
 
-- What I learned: Built stateless tools using Cloudflare Workers KV and MCP safety annotations.
-- What was hard, and how I got past it: Setting up KV bindings and testing tool selection.
-- What I will learn next on my own: Resources and Prompts in Step 03.
+- **What I learned:** Built 4 stateless account note tools (`list_notes`, `get_note`, `create_note`, `delete_note`) using Cloudflare Workers KV and MCP safety annotations (`readOnlyHint`, `destructiveHint`).
+- **What was hard, and how I got past it:** Setting up Workers KV bindings was tricky, solved by creating the KV namespace with the Cloudflare CLI (`cf`) and binding it as `NOTES` in `cloudflare.config.ts`. Testing tool selection in ChatGPT was also challenging when it only wrote the note in the chat, which was fixed by turning the connector on.
+- **What I will learn next on my own:** Resources and Prompts primitives in Step 03.
