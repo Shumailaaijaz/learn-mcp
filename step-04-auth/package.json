@@ -1,0 +1,36 @@
+{
+  "name": "learn-mcp-step-04",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Stockroom MCP server, Step 04: sign-in with Better Auth and D1, companies and roles, on the remote MCP server on Cloudflare Workers",
+  "scripts": {
+    "dev": "cf dev --port 5173",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc && tsc -p test/tsconfig.json",
+    "test": "vitest run",
+    "auth:generate": "npx auth@1.7.31 generate --config src/auth.cli.ts --yes --output migrations/0001_auth.sql",
+    "migrate:local": "cf d1 migrations apply 48a97c17-e2d4-4338-9182-8653cfd14bd1 --local",
+    "migrate:remote": "cf d1 migrations apply 48a97c17-e2d4-4338-9182-8653cfd14bd1",
+    "inspector": "npx @modelcontextprotocol/inspector"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.31",
+    "@better-auth/mcp": "1.7.31",
+    "@better-auth/oauth-provider": "1.7.31",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.31",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.2",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/node": "^26.6.11",
+    "cf": "^1.3.0",
+    "typescript": "7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}
