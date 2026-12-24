@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars (git-ignored) and fill it in, for `npm run dev` only.
+# The deployed secret is set with: npx cf workers secrets update BETTER_AUTH_SECRET --worker learn-mcp-step-05
+# Make a value with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-your-own-random-value
+# The connection string of your Neon dev branch (the deployed Worker has the step-05 branch).
+DATABASE_URL=postgresql://user:password@host/neondb?sslmode=require

@@ -1,0 +1,41 @@
+{
+  "name": "learn-mcp-step-05",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Stockroom MCP server, Step 05: a sales database on Neon Postgres, from a flat spreadsheet to third normal form, with read-only tools",
+  "scripts": {
+    "dev": "cf dev --port 5173",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc && tsc -p test/tsconfig.json",
+    "test": "vitest run",
+    "auth:generate": "npx auth@1.7.31 generate --config src/auth.cli.ts --yes --output migrations/0001_auth.sql",
+    "migrate:local": "cf d1 migrations apply b690543d-d3a2-46c0-b365-f1e22c88ad00 --local",
+    "migrate:remote": "cf d1 migrations apply b690543d-d3a2-46c0-b365-f1e22c88ad00",
+    "inspector": "npx @modelcontextprotocol/inspector",
+    "secrets": "node --env-file=.env scripts/set-secrets.ts",
+    "db:migrate": "node --env-file=.env scripts/migrate.ts",
+    "db:seed": "node --env-file=.env scripts/seed-company.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.31",
+    "@better-auth/mcp": "1.7.31",
+    "@better-auth/oauth-provider": "1.7.31",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.31",
+    "pg": "8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.2",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/node": "^26.6.11",
+    "@types/pg": "8.23.1",
+    "cf": "^1.3.0",
+    "typescript": "7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}
