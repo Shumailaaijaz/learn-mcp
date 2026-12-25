@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars (git-ignored) and fill it in, for `npm run dev` only.
+# The deployed secret is set by `npm run live:setup`.
+# Make a value with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-your-own-random-value
