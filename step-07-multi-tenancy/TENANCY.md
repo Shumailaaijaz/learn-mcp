@@ -1,0 +1,86 @@
+# Tenancy decision record
+
+A *tenant* is one company that uses Stockroom. One deployment serves them all, and none may ever see another's data.
+
+Status: decided and built on 25 December 2026. The test results are at the end.
+
+## The three ways to keep companies apart
+
+| | Shared tables with row-level security | A schema per company | A database (Neon project) per company |
+| --- | --- | --- | --- |
+| **Isolation** | Postgres hides other companies' rows, even if a query forgets its filter. It depends on correct policies and on the right company being set | The connection's schema setting decides. A forgotten filter reads whichever schema is set | Strongest. The connection reaches one company's database only |
+| **Cost** | Lowest: a new company is a few more rows | A full set of tables per company. Neon says it saves neither cost nor work compared with many databases | One more database to run and look after. On Neon an idle one costs almost nothing, because it scales to zero |
+| **Migrations** | Run once | Run once per schema | Run once per database, and one can fail while the others succeed |
+| **Noisy neighbours** | One company's heavy query can slow everyone | Still one shared computer, and thousands of schemas slow Postgres's own catalog | None: each project has its own compute |
+| **Backups** | Restoring rewinds every company together. One company's rows must be picked out by hand | Same problem: Neon restores a branch, not a schema | One company can be restored without touching the others |
+| **Compliance** | Everyone is in one region | Everyone is in one region | Each project can be in the region the contract asks for |
+
+Sources: [Neon: multitenancy](https://neon.com/docs/guides/multitenancy), and book lessons [19.7](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/three-ways-to-keep-data-apart/) and [19.9](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/one-company-per-transaction/). The two disagree on the default: Neon prefers a project per customer, and the book starts everyone in shared tables.
+
+## Decision
+
+| Tier | Who | Where the data lives |
+| --- | --- | --- |
+| `shared` (default) | Stockroom's many small distributors | Shared tables on the `step-07` branch, with row-level security |
+| `enterprise` | The large retailer that insists on its own database | Its own Neon project, with its own Hyperdrive config |
+
+- **Why shared by default:** the small distributors pay little and their data is small. One set of tables means one migration and one thing to watch.
+- **When a company moves to `enterprise`:** only for a reason we can write down, such as a contract that names a region, a size that slows the others, or its own backup schedule.
+- **Why not a schema per company:** it has most of the work of separate databases, and still shares one computer and one restore.
+- **Why a separate Neon project, not a second database on the same branch:** a second database would share the compute and the restore, which is what this customer pays to avoid.
+- **Both tiers run the same migrations and the same policies.** The dedicated database keeps `org_id` and row-level security too, so if the router ever picks the wrong database, the caller sees no rows instead of someone else's.
+
+## How a request finds its data
+
+1. The company and the user come only from the verified token. No tool takes either as input.
+2. The role is read from the membership table on every request, so a removal or demotion counts from the next call.
+3. The tier is read from a `tenants` table (`org_id`, `tier`, `database_binding`) in the shared database. A company with no row there is `shared`.
+4. The router opens a transaction on the right database and sets the company for that transaction only.
+5. If a company is `enterprise` and its database binding is missing, the call fails. It never falls back to the shared database.
+
+## Every place that touches company data
+
+| Place | In step 6 | In step 7 |
+| --- | --- | --- |
+| 6 sales tools (`list_orders`, `get_sales_summary`, `create_order`, `answer_business_question`, `describe_schema`, `compare_designs`) | `forTenant` with the caller's company | Same, through the router. The tools won't know the tier |
+| `list_company_members` | Reads D1, filtered by the caller's company | Same, with the new tenant context |
+| Page cursor in `list_orders` | Holds a date and an order number, no company | Unchanged. The company still comes from the token, so another company's cursor only marks a place in your own list |
+| Resources and prompts | None on this server since step 5 | Still none. A test fails if one is added without attacks of its own |
+| Workers KV | Not used | Company settings, under `org:<orgId>:settings`, made with `tenantKey()` |
+| Company settings | None. The currency (PKR) was fixed in the code | `company_settings`, in the company's own database with row-level security. Cached in KV for at most 5 minutes, and cleared on update |
+| Members and invitations | None could be added | Written to D1 through Better Auth's adapter, always for the company in the token |
+| Logs | Error code, table and rule names only | The company ID and a request ID, never row values |
+| Error messages | A missing row and another company's row read the same | Same, and tested. `remove_member` does this for people too |
+| Scripts (`db:migrate`, `db:seed`) | One database at a time, as the owner | `db:migrate -- live` migrates every tenant database, goes on if one fails, and says which |
+| Later steps (Durable Objects, queues, Workflows, tasks, events) | Not built | `tenantObjectName()` and the `TenantEnvelope` type are ready. The envelope has no role, so later work must look it up again |
+
+## Known limits
+
+- **Invitations.** The server sends no email, so it can't check that a person owns an address. An invitation can be accepted only by a signed-in user whose email is verified and matches, and today nothing verifies an email. So an operator has to check the address another way and set `emailVerified` in D1 by hand. Email or single sign-on would replace that.
+- **Connecting again can skip the sign-in and "Allow access?" pages.** If the browser is still signed in, and that person already allowed the same app for the same company, Better Auth reuses that permission. It happened when a second ChatGPT connection was made while Chrome was still signed in as the retailer: it opened the retailer's company. No data crossed over, because the connection gets only a company the signed-in person belongs to. But someone with two accounts can connect the wrong one, so they should check the company with `list_my_companies`. Clearing this site's cookies before connecting brings the sign-in page back. Someone with several companies always sees "Choose a company".
+- **Restore.** Neon's free plan keeps 6 hours of history.
+- **Settings can be stale.** After a change, a request served from another part of the world may see the old settings for up to a minute, because Workers KV copies take that long. Roles and tiers are never cached.
+- **Changing tier moves no data.** `db:tier` refuses if the company still has customers or orders in the database it would leave.
+- **An extra database call.** Every request first asks the shared database where the company's data is. That is the price of a change of tier counting at once.
+- **Fixed time zone.** `create_order` still takes "today" in Pakistan for every company.
+
+## Test results
+
+25 December 2026, on real Postgres databases, run in three parts at the same time: **118 of 118 tests pass**. One company is on the shared tier and one has its own database, and each acts against the other.
+
+| Attack | Test | Result |
+| --- | --- | --- |
+| Every reading tool, with the other company's IDs in the input | `cross-tenant.test.ts` | Refused: only the caller's own data comes back |
+| A guessed order ID, through the list cursor | `cross-tenant.test.ts` | Refused: it only marks a place in the caller's own list |
+| Every writing tool aimed at the other company | `cross-tenant.test.ts` | Refused: nothing in the other company changed |
+| Resource addresses and prompts | `cross-tenant.test.ts` | Refused: the server has none |
+| A query with no `WHERE` clause, in both databases | `cross-tenant.test.ts` | Refused by row-level security |
+| A company sent to the wrong database | `cross-tenant.test.ts` | Refused by row-level security: no rows |
+| Switching to a company the user doesn't belong to | `cross-tenant.test.ts` | Refused |
+| Access after removal, with a token that is still valid | `cross-tenant.test.ts`, `members.test.ts` | Refused on the next call, with 403 |
+| An admin tool after a demotion | `tenant.test.ts` | Refused on the next call, with 403 |
+| A KV key that imitates another company's | `tenant.test.ts`, `settings.test.ts` | Refused: each part of a key is encoded |
+| An invitation used by someone else, or with an unconfirmed address | `members.test.ts` | Refused |
+| An enterprise company whose database is missing | `router.test.ts` | Fails with 503, and never reads the shared database |
+
+`test/isolation.test.ts` checks two companies that share a database, on all 13 tables with an `org_id`.
