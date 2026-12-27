@@ -1,0 +1,19 @@
+{
+  "about": "Fixed questions for the policy search, each asked as one company. expect is the rule that must be among the three returned, or abstain when the policies don't cover the question. A company's rules are in policies/<company>.",
+  "pass": { "found_in_top_three": 10, "abstained": 2, "product_names": 3 },
+  "questions": [
+    { "company": "chota-distributor", "question": "What is the biggest rebate I can offer on an order?", "expect": { "document": "discounts", "line": 3 } },
+    { "company": "chota-distributor", "question": "Is there a discount for a new client's first order?", "expect": { "document": "discounts", "line": 4 } },
+    { "company": "chota-distributor", "question": "Can someone return a packet of food they already opened?", "expect": { "document": "returns", "line": 4 } },
+    { "company": "chota-distributor", "question": "How many days does a shop have to pay an invoice?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "company": "chota-distributor", "question": "What is the maximum amount a client may owe us?", "expect": { "document": "credit-terms", "line": 5 } },
+    { "company": "chota-distributor", "question": "Do you deliver on Sundays?", "expect": "abstain" },
+    { "company": "bara-retailer", "question": "What is the biggest rebate I can offer on an order?", "expect": { "document": "discounts", "line": 3 } },
+    { "company": "bara-retailer", "question": "Who has to approve a 10 percent discount?", "expect": { "document": "discounts", "line": 5 } },
+    { "company": "bara-retailer", "question": "Can a shopper swap an item they already opened?", "expect": { "document": "returns", "line": 4 } },
+    { "company": "bara-retailer", "question": "How long until a refund reaches the customer's bank?", "expect": { "document": "returns", "line": 6 } },
+    { "company": "bara-retailer", "question": "What does it cost a client to pay an invoice late?", "expect": { "document": "credit-terms", "line": 5 } },
+    { "company": "bara-retailer", "question": "How many holidays do staff get?", "expect": "abstain" }
+  ],
+  "product_names": ["Garam Masala 200g", "Red Lentils 1kg", "Turmeric 500g"]
+}
