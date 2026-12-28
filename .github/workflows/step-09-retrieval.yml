@@ -4,7 +4,7 @@ name: Step 09 retrieval
 
 on:
   push:
-    paths: ["step-09-semantic-search-pgvector/**", ".github/workflows/step-09-retrieval.yml"]
+    paths: ["step-09-generative-ui-mcp-apps/**", ".github/workflows/step-09-retrieval.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: step-09-semantic-search-pgvector
+        working-directory: step-09-generative-ui-mcp-apps
     services:
       postgres:
         image: pgvector/pgvector:pg18
@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: step-09-semantic-search-pgvector/package-lock.json
+          cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run eval:retrieval
