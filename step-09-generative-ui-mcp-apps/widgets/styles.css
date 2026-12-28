@@ -1,0 +1,33 @@
+/* The host sends its own colours and fonts as these variables. The values after the comma
+   are for a host that sends none, and light-dark() follows its light or dark theme. */
+:root {
+  color-scheme: light dark;
+  --ink: var(--color-text-primary, light-dark(#1a1a1a, #f2f2f2));
+  --ink-soft: var(--color-text-secondary, light-dark(#5c5c5c, #b0b0b0));
+  --line: var(--color-border-primary, light-dark(#dedede, #444444));
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
+}
+
+button {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-md, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 2px solid var(--color-ring-primary, currentColor); outline-offset: 2px; }
+[role="alert"] { color: var(--color-text-danger, light-dark(#b42318, #ff9b90)); }
+
+.pager { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.pager [role="status"] { margin-right: auto; color: var(--ink-soft); }
