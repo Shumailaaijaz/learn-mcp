@@ -1,0 +1,27 @@
+/* One colour, because there is one thing to measure. Both shades stand out clearly (3 to 1 or
+   more) on a light and a dark chat. */
+:root { --mark: light-dark(#257de0, #338ced); }
+
+figure { margin: 0; }
+figcaption { display: flex; flex-wrap: wrap; gap: 0 12px; }
+p { margin: 8px 0; }
+.soft { color: var(--ink-soft); font-weight: 400; }
+
+/* Months. The lines sit behind the columns, and their numbers on the left. */
+.columns { position: relative; display: flex; height: 220px; padding-left: 44px; overflow-x: auto; }
+.line { position: absolute; left: 44px; right: 0; height: 0; text-indent: -44px; border-bottom: 1px solid var(--line); font-size: 11px; line-height: 0; }
+.columns button { position: relative; display: flex; flex: 1 0 14px; flex-direction: column; min-width: 0; padding: 8px 2px 0; border: 0; border-radius: 0; }
+.columns .track { display: flex; flex: 1; align-items: flex-end; justify-content: center; }
+.column { width: min(100%, 24px); border-radius: 4px 4px 0 0; background: var(--mark); }
+.columns:has([data-picked="true"]) button:not([data-picked="true"]) .column { opacity: 0.5; }
+.name { height: 24px; overflow: visible; font-size: 11px; line-height: 24px; text-align: center; white-space: nowrap; }
+
+/* Products and customers. Every value is written out, so this is also the table. */
+table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+th, td { padding: 4px 0; text-align: start; }
+thead th { color: var(--ink-soft); font-size: 12px; font-weight: 500; }
+tbody th { width: 38%; padding-right: 12px; font-weight: 500; line-height: 1.3; }
+tbody th .soft { display: block; font-size: 12px; }
+td.track { width: 100%; }
+.bar { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--mark); }
+.number { padding-left: 10px; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
