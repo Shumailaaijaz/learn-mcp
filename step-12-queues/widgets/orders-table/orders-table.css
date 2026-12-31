@@ -1,0 +1,11 @@
+/* On a narrow phone the table scrolls sideways inside its own box, and the page doesn't. */
+.scroll { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+caption { padding-bottom: 8px; text-align: start; }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+thead th { color: var(--ink-soft); font-size: 12px; font-weight: 500; white-space: nowrap; }
+tbody th { font-weight: 500; }
+.date, .number { white-space: nowrap; }
+.number { padding-right: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.items { min-width: 180px; color: var(--ink-soft); }

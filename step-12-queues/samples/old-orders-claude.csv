@@ -1,0 +1,11 @@
+order_ref,order_date,customer,product,quantity,unit_price
+OLD-2401,2024-03-04,Karachi Foods,Basmati Rice 5kg,10,1650
+OLD-2402,2024-03-09,Lahore Traders,Green Tea 250g,6,560
+OLD-2403,2024-04-02,Karachi Fods,Dish Soap 1L,12,380
+OLD-2404,2024-04-15,Multan Superstore,Turmeric 500g,8,430
+OLD-2405,15/05/2024,Indus Mart,Cooking Oil 5L,4,2600
+OLD-2406,2024-05-20,Margalla Stores,Garam Masala 200g,15,310
+OLD-2407,2024-06-01,Clifton Pantry,Mango Juice 1L,20,290
+OLD-2408,2024-06-18,Khyber Wholesale,Desi Ghee 1kg,-3,2100
+OLD-2409,2024-07-07,Chenab Grocers,Laundry Powder 2kg,9,870
+OLD-2410,2024-07-30,Karachi Foods,Cooking Oil 5L,5,2650
